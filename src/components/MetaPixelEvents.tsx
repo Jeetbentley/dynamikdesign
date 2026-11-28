@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
 import { TILE_PIXEL, track } from '@/lib/metaPixel'
 
@@ -9,21 +9,16 @@ const WHATSAPP = /^https?:\/\/(wa\.me\/\d|api\.whatsapp\.com\/send|(web\.)?whats
 // Razorpay payment links, pages and buttons
 const RAZORPAY = /^https?:\/\/([a-z0-9-]+\.)*(rzp\.io|razorpay\.me|razorpay\.com)(\/|$)/i
 
-// The path the last PageView was sent for. Module-level, so React StrictMode's remount (which re-runs effects)
-// sees the same path and doesn't send it again.
-let lastPath: string | null = null
-
 export default function MetaPixelEvents() {
   const pathname = usePathname()
+  // Starts at the first page's path, so the initial mount sends nothing (the base code in <head> sent that PageView).
+  // Refs survive React StrictMode's remount, so its re-run effect sees the same path and sends nothing either.
+  const prevPath = useRef(pathname)
 
-  // The base code sends the first PageView; this sends one for each client-side navigation after it.
+  // One PageView for each client-side navigation to a new path.
   useEffect(() => {
-    if (lastPath === null) {
-      lastPath = pathname
-      return
-    }
-    if (pathname === lastPath) return
-    lastPath = pathname
+    if (pathname === prevPath.current) return
+    prevPath.current = pathname
     track('PageView')
   }, [pathname])
 

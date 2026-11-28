@@ -5,7 +5,7 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import WhatsAppFab from '@/components/WhatsAppFab'
 import MetaPixelEvents from '@/components/MetaPixelEvents'
-import { META_PIXEL_ID, pixelBaseCode } from '@/lib/metaPixel'
+import { pixelBaseCode, pixelNoscript } from '@/lib/metaPixel'
 
 // Self-hosted so builds don't depend on fetching from Google Fonts.
 const jakarta = localFont({
@@ -56,10 +56,9 @@ export default function RootLayout({
         <script id="meta-pixel" dangerouslySetInnerHTML={{ __html: pixelBaseCode }} />
       </head>
       <body>
-        <noscript>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img height="1" width="1" style={{ display: 'none' }} alt="" src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`} />
-        </noscript>
+        {/* As raw HTML: a React <img> here makes the server add an image preload to <head>, which every browser
+            fetches, so Meta counted a second PageView on every page load. */}
+        <noscript dangerouslySetInnerHTML={{ __html: pixelNoscript }} />
         <MetaPixelEvents />
         <Navbar />
         <main className="pt-[68px]">{children}</main>
