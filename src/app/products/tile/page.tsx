@@ -3,6 +3,7 @@ import path from 'node:path'
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import TileProduct from './TileProduct'
+import PixelViewContent from '@/components/PixelViewContent'
 import { TILE_CONTEXT_PHOTOS } from '@/data/tile'
 import type { RoomPhoto } from './TileRoom'
 import { inr, tileLaunch } from '@/data/tile-launch'
@@ -34,6 +35,7 @@ export default function TilePage() {
     .map(({ file, alt }) => ({ file, alt }))
   return (
     <div className={grotesk.variable}>
+      <PixelViewContent />
       <TileProduct photos={photos} />
     </div>
   )

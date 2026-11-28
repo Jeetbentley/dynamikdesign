@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import CtaBanner from '@/components/CtaBanner'
 import FadeIn from '@/components/FadeIn'
@@ -13,6 +14,11 @@ import {
   StartAnywhere,
   WaysToEngage,
 } from '@/components/Sections'
+
+// Meta domain verification: must be in the home page's server-rendered <head>.
+export const metadata: Metadata = {
+  other: { 'facebook-domain-verification': 'nrt68mniw01577lch1vl0z4fqnxmy0' },
+}
 
 const DISCIPLINES = [
   'Automotive Design',
