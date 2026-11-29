@@ -24,14 +24,15 @@ import {
   type Cells,
   type LampId,
 } from './tileSim'
-import { inr, salesOpenLabel, shipsFromLine, tileLaunch } from '@/data/tile-launch'
+import { discountLabel, inr, salesOpenLabel, shipsFromLine, tileLaunch } from '@/data/tile-launch'
 import { visibleFaqs, visibleSpecs } from '@/data/tile'
 import { legal, telHref, warrantyLabel } from '@/data/legal'
 import { body, card, eyebrow, h2, h3, mono } from './tileStyles'
 
 const IS_SALES = tileLaunch.mode === 'sales'
+// In sales mode every Buy button opens Razorpay in the same tab (MetaPixelEvents sends InitiateCheckout first)
 const CTA = IS_SALES
-  ? { href: '#buy', label: 'Buy Tile', nav: 'Buy' }
+  ? { href: tileLaunch.checkoutUrl, label: 'Buy Tile', nav: 'Buy' }
   : { href: '#waitlist', label: 'Join the Founders Batch', nav: 'Join' }
 
 const ORANGE = '#F0641E'
@@ -172,24 +173,46 @@ const MODES: { id: Mode; label: string; n: string; text: string; points: string[
 
 const pill = 'inline-flex items-center rounded-full font-semibold uppercase tracking-[0.1em] !text-[#0B0B0C]'
 
-const TRUST = [
+// Waitlist mode: the founders terms under the price
+const TRUST_WAITLIST = [
   legal.freeShipping && { label: 'Free shipping', href: '/shipping-policy' },
-  legal.codAvailable && { label: 'COD available', href: '/shipping-policy' },
   { label: `${legal.returnWindowDays}-day returns`, href: '/refund-policy' },
   { label: `${warrantyLabel} warranty`, href: '/warranty' },
 ].filter((t): t is { label: string; href: string } => !!t)
 
+// Sales mode: "Incl. GST · Free shipping across India · 6-month warranty"
+const TRUST_SALES: { label: string; href?: string }[] = [
+  { label: 'Incl. GST' },
+  ...(legal.freeShipping ? [{ label: 'Free shipping across India', href: '/shipping-policy' }] : []),
+  { label: `${warrantyLabel} warranty`, href: '/warranty' },
+]
+
+// Breaks only at the dot on narrow screens
+const CHECKOUT_NOTE = (
+  <>
+    <span className="whitespace-nowrap">Secure checkout by Razorpay</span> ·{' '}
+    <span className="whitespace-nowrap">UPI, cards, netbanking</span>
+  </>
+)
+
 const SELLER: [string, ReactNode][] = [
   ['Product', 'Tile'],
-  ['MRP', `${inr(tileLaunch.regularPrice)} (inclusive of all taxes)`],
-  [
-    'Founders price',
-    <>
-      {inr(tileLaunch.foundersPrice)} for the first {tileLaunch.foundersBatchSize} orders
-      <br />
-      <span className="text-[13px] text-[#85858D]">{shipsFromLine}</span>
-    </>,
-  ],
+  ...((IS_SALES
+    ? [
+        ['MRP', `${inr(tileLaunch.mrp)} (inclusive of all taxes)`],
+        ['Price', `${inr(tileLaunch.sellingPrice)} (inclusive of all taxes)`],
+      ]
+    : [
+        ['MRP', `${inr(tileLaunch.regularPrice)} (inclusive of all taxes)`],
+        [
+          'Founders price',
+          <>
+            {inr(tileLaunch.foundersPrice)} for the first {tileLaunch.foundersBatchSize} orders
+            <br />
+            <span className="text-[13px] text-[#85858D]">{shipsFromLine}</span>
+          </>,
+        ],
+      ]) as [string, ReactNode][]),
   ['Country of origin', 'India'],
   ['Manufactured & sold by', `${legal.businessName}, ${legal.entity}, ${legal.registeredAddress}`],
   ['GSTIN', legal.gstin],
@@ -211,7 +234,54 @@ const SELLER: [string, ReactNode][] = [
   ],
 ]
 
-function PriceLine() {
+function SalesPriceLine() {
+  return (
+    <div className="flex flex-col items-center">
+      <p className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
+        <span className="sr-only">Price</span>
+        <span className="text-[36px] font-bold leading-none tracking-[-0.02em]">{inr(tileLaunch.sellingPrice)}</span>
+        <span className="sr-only">MRP</span>
+        {/* A diagonal slash instead of a line-through, which sat on the 9s and made ₹3,999 read as ₹3,000 */}
+        <s className="relative inline-block px-0.5 leading-none text-[20px] text-[#85858D] no-underline">
+          {inr(tileLaunch.mrp)}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-[22%] bottom-[16%]"
+            style={{
+              background:
+                'linear-gradient(to bottom right, transparent calc(50% - 1px), #F0641E calc(50% - 1px), #F0641E calc(50% + 1px), transparent calc(50% + 1px))',
+            }}
+          />
+        </s>
+        <span className="font-mono text-[13px] font-semibold uppercase tracking-[0.12em] text-[#F0641E]">{discountLabel}</span>
+      </p>
+      <ul aria-label="Buying terms" className="mt-3 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-[12px] text-[#A3A3AB] sm:gap-x-2 sm:text-[13px]">
+        {TRUST_SALES.map((t, i) => (
+          // On phones the last item takes its own line, so no line starts with a dot
+          <li
+            key={t.label}
+            className={`flex items-center justify-center gap-x-1.5 whitespace-nowrap sm:gap-x-2 ${i === TRUST_SALES.length - 1 ? 'basis-full sm:basis-auto' : ''}`}
+          >
+            {i > 0 && (
+              <span aria-hidden="true" className={`text-[#55555C] ${i === TRUST_SALES.length - 1 ? 'hidden sm:inline' : ''}`}>
+                ·
+              </span>
+            )}
+            {t.href ? (
+              <Link href={t.href} className="underline decoration-[#34343A] underline-offset-4 transition-colors hover:text-[#EDEDEF] hover:decoration-[#F0641E]">
+                {t.label}
+              </Link>
+            ) : (
+              t.label
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function WaitlistPriceLine() {
   return (
     <div className="flex flex-col items-center">
       <p className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-1">
@@ -236,7 +306,7 @@ function PriceLine() {
       <p className="mt-2 text-[14px] text-[#C9C9CF]">{shipsFromLine}</p>
       <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-[#85858D]">Inclusive of all taxes</p>
       <ul aria-label="Buying terms" className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[13px] text-[#A3A3AB]">
-        {TRUST.map((t, i) => (
+        {TRUST_WAITLIST.map((t, i) => (
           <li key={t.href} className="flex items-center gap-x-2">
             {i > 0 && <span aria-hidden="true" className="text-[#55555C]">·</span>}
             <Link href={t.href} className="underline decoration-[#34343A] underline-offset-4 transition-colors hover:text-[#EDEDEF] hover:decoration-[#F0641E]">
@@ -248,6 +318,8 @@ function PriceLine() {
     </div>
   )
 }
+
+const PriceLine = IS_SALES ? SalesPriceLine : WaitlistPriceLine
 
 export default function TileProduct({ photos }: { photos: RoomPhoto[] }) {
   const [mode, setMode] = useState<Mode>('clock')
@@ -511,9 +583,13 @@ export default function TileProduct({ photos }: { photos: RoomPhoto[] }) {
             See what it does
           </a>
         </div>
+        {IS_SALES && <p className="relative mt-3 text-[12px] text-[#85858D] sm:text-[13px]">{CHECKOUT_NOTE}</p>}
         {/* One slashed line on desktop; on phones and tablets it breaks into three lines with no stray slashes */}
         <p className={`relative mt-[22px] leading-[1.9] ${mono}`}>
-          {[[`Sales open ${salesOpenLabel}`], [shipsFromLine], ['No account', 'No subscription']].map((group, i) => (
+          {(IS_SALES
+            ? [[`Ships in ${legal.dispatchWorkingDays} working days`], ['No account', 'No subscription']]
+            : [[`Sales open ${salesOpenLabel}`], [shipsFromLine], ['No account', 'No subscription']]
+          ).map((group, i) => (
             <span key={group[0]} className="block lg:inline whitespace-nowrap">
               {i > 0 && (
                 <span aria-hidden="true" className="hidden lg:inline">
@@ -688,9 +764,10 @@ export default function TileProduct({ photos }: { photos: RoomPhoto[] }) {
           <div className="relative mb-9">
             <PriceLine />
           </div>
-          <Link href="/contact" className={`relative ${pill} min-h-[58px] px-11 text-[15px]`} style={{ background: ORANGE }}>
-            Buy Tile
-          </Link>
+          <a href={CTA.href} className={`relative ${pill} min-h-[58px] px-11 text-[15px]`} style={{ background: ORANGE }}>
+            {CTA.label}
+          </a>
+          <p className="relative mt-3 text-[12px] text-[#85858D] sm:text-[13px]">{CHECKOUT_NOTE}</p>
         </section>
       ) : (
         <TileWaitlist chin={chin} device={<TileDevice cells={drewSomething ? toCells(paint) : amberClock(clock)} chin={chin} glow={10} />} />

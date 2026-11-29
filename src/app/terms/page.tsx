@@ -1,6 +1,7 @@
 import LegalPage, { A, Email, H2, List, Phone } from '@/components/LegalPage'
 import { legal, telHref } from '@/data/legal'
 import { inr, tileLaunch } from '@/data/tile-launch'
+import PaymentTerms from '@/components/PaymentTerms'
 
 export const metadata = {
   title: 'Terms & Conditions — Dynamik Design Lab',
@@ -28,8 +29,7 @@ export default function TermsPage() {
       <List>
         <li>All prices are in Indian Rupees (INR) and include GST.</li>
         <li>
-          Founders pricing of {inr(tileLaunch.foundersPrice)} applies to the first {tileLaunch.foundersBatchSize} orders only.
-          After that, the regular price of {inr(tileLaunch.regularPrice)} applies.
+          Tile is sold at {inr(tileLaunch.sellingPrice)} (MRP {inr(tileLaunch.mrp)}).
         </li>
         <li>
           Product images, renders and on-screen simulations are illustrative. The actual product may differ slightly in colour
@@ -46,11 +46,7 @@ export default function TermsPage() {
 
       <H2>Payments</H2>
       <p>
-        Online payments are processed by Razorpay and accept cards, UPI, net banking and wallets. We never see or store your
-        card details.
-        {legal.codAvailable && (
-          <> Cash on delivery is available on serviceable pin codes for a fee of {inr(legal.codFee)}.</>
-        )}
+        <PaymentTerms linkClass="text-red" /> We never see or store your card details.
       </p>
 
       <H2>Shipping, returns, cancellations and warranty</H2>

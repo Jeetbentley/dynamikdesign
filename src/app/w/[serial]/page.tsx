@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import TileShell, { pillOrange, pillOutline } from '@/app/tile/TileShell'
 import { body, card, eyebrow, h2, mono } from '@/app/products/tile/tileStyles'
-import { legal, waHref, warrantyStart } from '@/data/legal'
+import { foundersWarrantyNote, legal, waHref, warrantyStart } from '@/data/legal'
 import { getWarrantyStatus, type WarrantyStatus } from './warrantyStatus'
 
 // Warranty page behind the QR code on every Tile box and device: /w/DDLTL-YYMM-C-NNNN.
@@ -213,7 +213,7 @@ export default async function WarrantyPage({ params }: { params: { serial: strin
           <div className="mt-12">
             <h2 className={`mb-3 ${mono}`}>Warranty</h2>
             <p className={`m-0 max-w-[56ch] text-[17px] leading-[1.6] text-[#EDEDEF]`}>
-              {genuine?.months ?? legal.warrantyMonths}-month warranty against manufacturing defects. {warrantyStart}
+              {genuine?.months ?? legal.warrantyMonths}-month warranty against manufacturing defects. {warrantyStart} {foundersWarrantyNote}
             </p>
           </div>
 

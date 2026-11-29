@@ -6,8 +6,8 @@ import { tileLaunch } from '@/data/tile-launch'
 // entry as the page loads, which would count a second PageView. Client-side navigation is tracked by MetaPixelEvents.
 export const META_PIXEL_ID = '1122911740610232'
 
-// The price shown on the product page (the founders price), from the single source for Tile prices.
-export const TILE_PIXEL = { content_ids: ['tile'], value: tileLaunch.foundersPrice, currency: 'INR' }
+// Tile's selling price, from the single source for Tile prices.
+export const TILE_PIXEL = { content_ids: ['tile'], value: tileLaunch.sellingPrice, currency: 'INR' }
 export const TILE_PRODUCT = { content_name: 'Tile', content_type: 'product', ...TILE_PIXEL }
 
 type Fbq = (cmd: 'track', event: string, params?: Record<string, unknown>, options?: { eventID?: string }) => void

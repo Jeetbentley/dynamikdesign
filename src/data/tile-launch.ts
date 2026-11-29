@@ -2,7 +2,12 @@
 // All Tile page copy reads from here; no prices or dates are hard-coded elsewhere.
 
 export const tileLaunch = {
-  mode: 'waitlist' as 'waitlist' | 'sales', // "sales" later restores a Buy flow
+  mode: 'sales' as 'waitlist' | 'sales', // "waitlist" shows the Founders Batch signup instead of Buy
+  // Normal sale
+  sellingPrice: 2999,
+  mrp: 3999,
+  checkoutUrl: 'https://rzp.io/l/RAZORPAY_LINK_TODO', // TODO: the Razorpay payment link every Buy button opens
+  // Founders Batch (waitlist mode only; kept for reference)
   foundersBatchSize: 101,
   foundersPrice: 2999,
   regularPrice: 3999,
@@ -13,6 +18,9 @@ export const tileLaunch = {
   colours: ['Orange / Blue', 'Orange / Purple'], // first is the default
   modes: ['Clock', 'Focus', 'Lamp', 'Canvas'],
 }
+
+// "25% off"
+export const discountLabel = `${Math.round(((tileLaunch.mrp - tileLaunch.sellingPrice) / tileLaunch.mrp) * 100)}% off`
 
 // Waitlist colour for each chin swatch on the page
 export const chinColour = { blue: 'Orange / Blue', purple: 'Orange / Purple' } as const

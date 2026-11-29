@@ -1,6 +1,6 @@
 import LegalPage, { H2 } from '@/components/LegalPage'
 import { legal } from '@/data/legal'
-import { foundersDispatchByLabel, inr, qualityCheckLabel, salesOpenLabel, shipStartLabel, tileLaunch } from '@/data/tile-launch'
+import PaymentTerms from '@/components/PaymentTerms'
 
 export const metadata = {
   title: 'Shipping & Delivery — Dynamik Design Lab',
@@ -14,14 +14,6 @@ export default function ShippingPolicyPage() {
       <p>
         {legal.freeShipping ? 'Shipping is free across India. ' : ''}We ship within India only and don&apos;t offer
         international shipping yet.
-      </p>
-
-      <H2>Founders batch</H2>
-      <p>
-        Founders batch (first {tileLaunch.foundersBatchSize} orders): orders placed from {salesOpenLabel} are confirmed and
-        quality-checked on {qualityCheckLabel}. Dispatch begins {shipStartLabel}, in the order orders were placed, and all
-        founders batch orders are dispatched by {foundersDispatchByLabel}. Orders after the founders batch follow our standard
-        dispatch time of {legal.dispatchWorkingDays} working days.
       </p>
 
       <H2>Dispatch</H2>
@@ -39,15 +31,10 @@ export default function ShippingPolicyPage() {
       <H2>Tracking</H2>
       <p>Once your order is dispatched, we send you a tracking link by email and WhatsApp.</p>
 
-      {legal.codAvailable && (
-        <>
-          <H2>Cash on delivery</H2>
-          <p>
-            Cash on delivery is available on serviceable pin codes for a fee of {inr(legal.codFee)}. If your pin code
-            isn&apos;t serviceable, this is shown at checkout.
-          </p>
-        </>
-      )}
+      <H2>Payment and cash on delivery</H2>
+      <p>
+        <PaymentTerms linkClass="text-red" />
+      </p>
 
       <H2>Address accuracy and failed delivery</H2>
       <p>

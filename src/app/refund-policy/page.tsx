@@ -1,6 +1,5 @@
 import LegalPage, { A, Email, H2, List } from '@/components/LegalPage'
 import { legal, waHref } from '@/data/legal'
-import { inr } from '@/data/tile-launch'
 
 export const metadata = {
   title: 'Returns, Refunds & Cancellation — Dynamik Design Lab',
@@ -35,7 +34,6 @@ export default function RefundPolicyPage() {
       <p>
         If you return a product because you changed your mind, you pay the return shipping: the actual reverse-pickup cost,
         which we tell you before the return is confirmed.
-        {legal.codAvailable && <> The cash-on-delivery fee of {inr(legal.codFee)} is non-refundable.</>}
       </p>
 
       <H2>Damaged, defective or wrong item</H2>

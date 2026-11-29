@@ -16,7 +16,7 @@ const grotesk = localFont({
 })
 
 const title = 'Tile — a 64-pixel desk clock, lamp and canvas | Dynamik Design Lab'
-const description = `Tile is a 64-pixel desk clock, lamp and pixel-art canvas. No account, no cloud. Made in India. Founders batch of ${tileLaunch.foundersBatchSize} at ${inr(tileLaunch.foundersPrice)}.`
+const description = `Tile is a 64-pixel desk clock, lamp and pixel-art canvas. No account, no cloud. Made in India. ${inr(tileLaunch.sellingPrice)} (MRP ${inr(tileLaunch.mrp)}), free shipping across India.`
 const ogImage = { url: '/products/tile/tile-og.jpg', width: 1200, height: 630, alt: 'Tile, a 64-pixel desk clock, lamp and canvas by Dynamik Design Lab' }
 
 export const metadata: Metadata = {

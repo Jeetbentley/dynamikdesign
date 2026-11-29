@@ -1,6 +1,8 @@
 // Seller and policy details — the single source for every legal page, the contact page's
 // business details and the Tile page's seller information. Change values here only.
 
+import { inr, tileLaunch } from './tile-launch'
+
 export const legal = {
   businessName: 'Dynamik Design Lab',
   entity: 'a sole proprietorship of Jeetendra Kumar',
@@ -21,9 +23,10 @@ export const legal = {
   supportHours: 'Mon–Sat, 10:00–19:00 IST',
   returnWindowDays: 7,
   warrantyMonths: 6,
+  foundersWarrantyMonths: 12, // Founders Batch units
   dispatchWorkingDays: 3,
-  codAvailable: true,
-  codFee: 79,
+  codAvailable: true, // arranged on WhatsApp, with a booking amount paid online
+  codBookingAmount: 199,
   freeShipping: true,
   jurisdiction: 'Patna, Bihar',
   effectiveDate: '11 October 2026',
@@ -43,6 +46,15 @@ export const waHref = (phone: string) => `https://wa.me/${phone.replace(/\D/g, '
 
 // When the Tile warranty starts. Tile activates it itself on first WiFi setup.
 export const warrantyStart = 'It starts the day you first set Tile up on WiFi (or the delivery date if it never goes online).'
+export const warrantyTerm = `${legal.warrantyMonths} months from first Wi-Fi setup.`
+
+// How to pay, as worded on the product page FAQ and the policies
+export const paymentLine = 'Prepaid via UPI, cards & netbanking through Razorpay.'
+export const codAsk = 'Prefer Cash on Delivery?'
+export const codLink = 'WhatsApp us'
+export const codDetail = `COD is available with a ${inr(legal.codBookingAmount)} booking amount, balance ${inr(tileLaunch.sellingPrice - legal.codBookingAmount)} paid on delivery.`
+export const codLine = `${codAsk} ${codLink} — ${codDetail}`
+export const foundersWarrantyNote = `Founders Batch units carry a ${legal.foundersWarrantyMonths}-month warranty.`
 
 // "12 months" → "1-year" for short labels; falls back to months
 export const warrantyLabel =
