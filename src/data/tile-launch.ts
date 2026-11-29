@@ -6,7 +6,7 @@ export const tileLaunch = {
   // Normal sale
   sellingPrice: 2999,
   mrp: 3999,
-  checkoutUrl: 'https://rzp.io/l/RAZORPAY_LINK_TODO', // TODO: the Razorpay payment link every Buy button opens
+  checkoutUrl: 'https://rzp.io/rzp/bYhEsln', // Razorpay payment link every Buy button opens
   // Founders Batch (waitlist mode only; kept for reference)
   foundersBatchSize: 101,
   foundersPrice: 2999,
